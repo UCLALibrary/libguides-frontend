@@ -142,3 +142,10 @@ The preview environment is not a complete Springshare LibGuides instance.
 For local development, route discovery, template rendering, AJAX adapters, static builds, and troubleshooting, see:
 
 **[Developer Documentation](dev/README.md)**
+
+- [Bruin Success and less stress](https://uclalibrary.github.io/libguides-frontend/bruin-success/)
+- [Communication](https://uclalibrary.github.io/libguides-frontend/communication/)
+- [Japanese studies](https://uclalibrary.github.io/libguides-frontend/japanese/)
+- [Basic Sciences](https://uclalibrary.github.io/libguides-frontend/basicsciences/)
+- [Social statistics and Data](https://uclalibrary.github.io/libguides-frontend/data/)
+- [Course Guides](https://uclalibrary.github.io/libguides-frontend/courseguides/)
