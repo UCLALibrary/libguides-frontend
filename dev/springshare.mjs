@@ -90,25 +90,46 @@ export async function fetchSpringshareAjax(path) {
  * Unlike the existing Springshare AJAX endpoints,
  * /process/az/render-list returns HTML.
  */
-export async function fetchSpringshareHtml(path) {
-  const url = new URL(path, 'https://guides.library.ucla.edu');
 
-  if (url.origin !== 'https://guides.library.ucla.edu') {
+/**
+ * Fetch live A-Z Database results with retries.
+ */
+export async function fetchSpringshareHtml(path) {
+  const url = new URL(path, ORIGIN);
+
+  if (url.origin !== ORIGIN) {
     throw new Error('Invalid Springshare origin');
   }
 
-  const response = await fetch(url, {
-    headers: {
-      Accept: 'text/html, */*; q=0.01',
-      'X-Requested-With': 'XMLHttpRequest',
-      Referer: 'https://guides.library.ucla.edu/az/databases',
-    },
-    signal: AbortSignal.timeout(30000),
-  });
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      console.log(
+        `Fetching Springshare A-Z: ${url.pathname}${url.search} ` +
+          `(attempt ${attempt}/${MAX_ATTEMPTS})`
+      );
 
-  if (!response.ok) {
-    throw new Error(`A-Z Database request failed: ${response.status}`);
+      const response = await fetch(url, {
+        headers: {
+          Accept: 'application/json, text/javascript, */*; q=0.01',
+          'X-Requested-With': 'XMLHttpRequest',
+          Referer: `${ORIGIN}/az/databases`,
+        },
+        signal: AbortSignal.timeout(AJAX_TIMEOUT),
+      });
+
+      if (!response.ok) {
+        throw new Error(`A-Z Database request failed: ${response.status}`);
+      }
+
+      return await response.text();
+    } catch (error) {
+      console.warn(`Springshare A-Z attempt ${attempt}/${MAX_ATTEMPTS} failed:`, error.message);
+
+      if (attempt === MAX_ATTEMPTS) {
+        throw error;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+    }
   }
-
-  return response.text();
 }
