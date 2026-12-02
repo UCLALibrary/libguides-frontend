@@ -21,7 +21,10 @@ describe('LibGuides A-Z Databases', () => {
     cy.visit('/az/databases?t=3846');
 
     // Wait for the Audio-filtered response.
-    cy.wait('@audioDatabases', { timeout: 30000 }).then(({ response }) => {
+    cy.wait('@audioDatabases', {
+      requestTimeout: 30000,
+      responseTimeout: 120000,
+    }).then(({ response }) => {
       expect(response.statusCode).to.eq(200);
       expect(response.body.errText).to.eq('OK');
       expect(response.body.data.html).to.be.a('string');

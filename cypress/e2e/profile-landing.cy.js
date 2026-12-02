@@ -14,6 +14,10 @@ describe('LibGuides Profile Landing', () => {
     cy.get('.s-lib-featured-profile-container', {
       timeout: 30000,
     }).should('have.length.greaterThan', 0);
+
+    if (isChromatic) {
+      cy.visualSnapshot('Profile Landing');
+    }
   });
 
   it('loads profile cards from Springshare AJAX', () => {
