@@ -57,7 +57,13 @@ jobs:
       # Run Cypress again to collect selected visual snapshots.
       - name: Collect Chromatic snapshots
         if: success()
-        run: npx cypress run --browser chrome
+        uses: cypress-io/github-action@v7.4.6
+        with:
+          install: false
+          start: npm run dev
+          wait-on: 'http://127.0.0.1:3000'
+          wait-on-timeout: 120
+          browser: chrome
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           CYPRESS_VISUAL_PROVIDER: chromatic
