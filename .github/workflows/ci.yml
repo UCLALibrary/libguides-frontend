@@ -63,17 +63,11 @@ jobs:
           wait-on: 'http://127.0.0.1:3000'
           wait-on-timeout: 120
           browser: chrome
-          spec: >-
-            cypress/e2e/az-databases.cy.js,
-            cypress/e2e/communication.cy.js,
-            cypress/e2e/homepage.cy.js,
-            cypress/e2e/profile-info.cy.js,
-            cypress/e2e/profile-landing.cy.js,
-            cypress/e2e/search.cy.js,
-            cypress/e2e/subjects.cy.js
+          spec: 'cypress/e2e/az-databases.cy.js,cypress/e2e/communication.cy.js,cypress/e2e/homepage.cy.js,cypress/e2e/profile-info.cy.js,cypress/e2e/profile-landing.cy.js,cypress/e2e/search.cy.js,cypress/e2e/subjects.cy.js'
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           CYPRESS_VISUAL_PROVIDER: chromatic
+          
       - name: Debug server and memory on failure
         if: failure()
         run: |
