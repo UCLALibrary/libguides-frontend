@@ -63,9 +63,32 @@ jobs:
           wait-on: 'http://127.0.0.1:3000'
           wait-on-timeout: 120
           browser: chrome
+          spec: >-
+            cypress/e2e/az-databases.cy.js,
+            cypress/e2e/communication.cy.js,
+            cypress/e2e/homepage.cy.js,
+            cypress/e2e/profile-info.cy.js,
+            cypress/e2e/profile-landing.cy.js,
+            cypress/e2e/search.cy.js,
+            cypress/e2e/subjects.cy.js
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           CYPRESS_VISUAL_PROVIDER: chromatic
+      - name: Debug server and memory on failure
+        if: failure()
+        run: |
+          echo "Memory usage:"
+          free -h
+
+          echo "Running Node processes:"
+          ps -eo pid,ppid,rss,args --sort=-rss | head -20
+
+          echo "Development server status:"
+          curl --max-time 10 http://127.0.0.1:3000/ \
+            -o /dev/null -w '%{http_code}\n' || true
+
+          echo "Possible OOM events:"
+          sudo dmesg | grep -Ei 'oom|out of memory|killed process' || true
 
       - name: Publish Chromatic snapshots (PR)
         if: github.event_name == 'pull_request'

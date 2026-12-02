@@ -14,7 +14,7 @@ describe('LibGuides Bootstrap 5 assets', () => {
     { name: 'Search', path: '/srch.php' },
     {
       name: 'A-Z Databases',
-      path: '/az/databases',
+      path: '/az/databases?t=3846',
       css: 'lg-public-bs5.min.css',
     },
   ];
