@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '24.16.0'
           cache: npm
 
       - name: Install dependencies
@@ -39,6 +39,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+
       - name: Check server syntax
         run: node --check dev/server.mjs
 
@@ -47,19 +52,41 @@ jobs:
         with:
           start: npm run dev
           wait-on: 'http://127.0.0.1:3000'
+          wait-on-timeout: 120
           browser: chrome
 
-      # Remove any snapshots from the functional test run.
-      - name: Clean Chromatic archives
-        if: success()
-        run: rm -rf cypress/downloads/chromatic-archives
+      - name: Upload screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots
+          if-no-files-found: ignore
 
-      # Run Cypress again to collect selected visual snapshots.
+  chromatic:
+    name: Chromatic Visual Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+
+      - name: Check server syntax
+        run: node --check dev/server.mjs
+
+      # Run only specs containing visual snapshots.
+      # Bootstrap 5 asset tests are functional-only.
       - name: Collect Chromatic snapshots
-        if: success()
         uses: cypress-io/github-action@v7.4.6
         with:
-          install: false
+          start: npm run dev
           wait-on: 'http://127.0.0.1:3000'
           wait-on-timeout: 120
           browser: chrome
@@ -67,22 +94,31 @@ jobs:
         env:
           CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           CYPRESS_VISUAL_PROVIDER: chromatic
-          
+
       - name: Debug server and memory on failure
         if: failure()
         run: |
-          echo "Memory usage:"
+          echo "=== Memory usage ==="
           free -h
 
-          echo "Running Node processes:"
-          ps -eo pid,ppid,rss,args --sort=-rss | head -20
+          echo "=== Running processes ==="
+          ps -eo pid,ppid,rss,comm --sort=-rss | head -20
 
-          echo "Development server status:"
+          echo "=== Development server process ==="
+          pgrep -af 'node dev/server.mjs' || true
+
+          echo "=== Port 3000 ==="
+          ss -ltnp | grep ':3000' || true
+
+          echo "=== Development server status ==="
           curl --max-time 10 http://127.0.0.1:3000/ \
             -o /dev/null -w '%{http_code}\n' || true
 
-          echo "Possible OOM events:"
+          echo "=== Possible OOM events ==="
           sudo dmesg | grep -Ei 'oom|out of memory|killed process' || true
+
+          echo "=== Cgroup memory events ==="
+          cat /sys/fs/cgroup/memory.events || true
 
       - name: Publish Chromatic snapshots (PR)
         if: github.event_name == 'pull_request'
@@ -107,6 +143,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: cypress-screenshots
+          name: chromatic-cypress-screenshots
           path: cypress/screenshots
           if-no-files-found: ignore

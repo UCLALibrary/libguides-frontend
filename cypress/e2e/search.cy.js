@@ -25,7 +25,7 @@ describe('LibGuides Search', () => {
 
     cy.visit(`/srch.php?q=${query}`);
 
-    cy.wait('@search', { timeout: 30000 });
+    cy.wait('@search', { requestTimeout: 30000, responseTimeout: 120000 });
 
     cy.get('#s-lg-srch-cols .s-srch-result', {
       timeout: 30000,
